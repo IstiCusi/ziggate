@@ -1,0 +1,73 @@
+
+*ziggate.txt*               Plugin for working with AnyZig-managed Zig versions
+
+ziggate.nvim                                       *ziggate*
+
+-------------------------------------------------------------------------------
+INTRODUCTION                                      *ziggate-introduction*
+
+ziggate is a small Neovim plugin that integrates with
+[AnyZig](https://github.com/zigtools/anyzig) to quickly open
+directories and files belonging to Zig versions installed by AnyZig.
+
+It supports the following backends, in order of preference:
+
+- [oil.nvim](https://github.com/stevearc/oil.nvim)
+- [nvim-tree.lua](https://github.com/nvim-tree/nvim-tree.lua)
+- fallback to plain |:edit|
+
+-------------------------------------------------------------------------------
+COMMANDS                                          *ziggate-commands*
+
+:OpenAnyZigDirectory {zig-version}                       *:OpenAnyZigDirectory*
+    Open the installation directory of the given Zig version
+    managed by AnyZig.
+
+    Example:
+        :OpenAnyZigDirectory 0.15.1
+
+-------------------------------------------------------------------------------
+MAPPINGS                                          *ziggate-mappings*
+
+Normal mode:                                       *ziggate-gx*
+
+    gx on a link of the form:
+        anyzig://<version>/<relative-path>
+
+    Example:
+        anyzig://0.15.1/lib/std.zig
+
+    opens the file in the corresponding AnyZig version.
+    If the cursor is not on such a link, falls back to the default |gx|.
+
+-------------------------------------------------------------------------------
+REQUIREMENTS                                      *ziggate-requirements*
+
+- [AnyZig](https://github.com/zigtools/anyzig) must be installed
+- Neovim >= 0.9
+
+Optional:
+- [oil.nvim](https://github.com/stevearc/oil.nvim)
+- [nvim-tree.lua](https://github.com/nvim-tree/nvim-tree.lua)
+
+-------------------------------------------------------------------------------
+INSTALLATION                                      *ziggate-installation*
+
+Using lazy.nvim:
+
+>lua
+{
+  "yourusername/ziggate",
+  config = function()
+    -- no setup required
+  end,
+}
+<
+
+-------------------------------------------------------------------------------
+LICENSE                                           *ziggate-license*
+
+MIT License
+
+-------------------------------------------------------------------------------
+vim:tw=78:ts=8:ft=help:norl:
