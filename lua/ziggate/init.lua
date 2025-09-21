@@ -1,6 +1,6 @@
 local uv = vim.loop
 
--- Resolve the installation path of an AnyZig-managed Zig version
+-- Helper function: resolve the installation path of an AnyZig-managed Zig version
 local function anyzig_resolve(version)
   local home = vim.env.HOME
   local appdata = home .. "/.local/share/anyzig"
@@ -24,8 +24,14 @@ local function anyzig_resolve(version)
   end
 end
 
--- Open an AnyZig directory
-local function open_anyzig_directory(version)
+-- User command: open an AnyZig directory
+vim.api.nvim_create_user_command("OpenAnyZigDirectory", function(opts)
+  local version = opts.args
+  if version == "" then
+    print("Usage: :OpenAnyZigDirectory <zig-version>")
+    return
+  end
+
   local dir, err = anyzig_resolve(version)
   if not dir then
     vim.api.nvim_echo({{err, "ErrorMsg"}}, true, {})
@@ -34,20 +40,23 @@ local function open_anyzig_directory(version)
 
   local esc = vim.fn.fnameescape(dir)
 
+  -- prefer Oil
   if pcall(require, "oil") then
     vim.cmd("Oil " .. esc)
     return
   end
 
+  -- or nvim-tree
   if pcall(require, "nvim-tree") then
     require("nvim-tree.api").tree.open(dir)
     return
   end
 
+  -- otherwise fallback: :edit <dir>
   vim.cmd("edit " .. esc)
-end
+end, { nargs = 1 })
 
--- Open a file inside an AnyZig version
+-- Helper: open a file inside an AnyZig version
 local function open_anyzig_file(version, relpath)
   local dir, err = anyzig_resolve(version)
   if not dir then
@@ -58,44 +67,39 @@ local function open_anyzig_file(version, relpath)
   local fullpath = dir .. relpath
   local esc = vim.fn.fnameescape(fullpath)
 
+  -- prefer Oil
   if pcall(require, "oil") then
-    vim.cmd("edit " .. esc) -- Oil cannot open single files
+    vim.cmd("edit " .. esc)  -- Oil cannot open single files directly
     return
   end
 
+  -- or nvim-tree
   if pcall(require, "nvim-tree") then
     require("nvim-tree.api").tree.open(fullpath)
     return
   end
 
+  -- otherwise open normally
   vim.cmd("edit " .. esc)
 end
 
--- User command: :OpenAnyZigDirectory <version>
-vim.api.nvim_create_user_command("OpenAnyZigDirectory", function(opts)
-  local version = opts.args
-  if version == "" then
-    print("Usage: :OpenAnyZigDirectory <zig-version>")
-    return
-  end
-  open_anyzig_directory(version)
-end, { nargs = 1 })
-
--- gx handler for anyzig:// links
+-- gx mapping hook
 vim.keymap.set("n", "gx", function()
   local link = vim.fn.expand("<cfile>")
+
+  -- anyzig://0.15.1/lib/std/whatever.zig
   local version, relpath = link:match("^anyzig://([^/]+)(/.*)$")
   if version then
     open_anyzig_file(version, relpath)
   else
-    -- fallback to default gx
-    vim.api.nvim_feedkeys("gx", "n", false)
+    -- fallback: real Neovim default (>=0.10)
+    vim.ui.open(link)
   end
 end, { noremap = true, silent = true })
 
--- Export API (optional)
+-- Public API (optional, for testing/extension)
 return {
   resolve = anyzig_resolve,
-  open_dir = open_anyzig_directory,
   open_file = open_anyzig_file,
 }
+
