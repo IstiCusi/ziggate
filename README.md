@@ -51,7 +51,7 @@ Using `lazy.nvim`:
 ```lua
 {
   "IstiCusi/ziggate",
-  lazy = false
+  lazy = false,
   config = function()
         require("ziggate")
   end,
